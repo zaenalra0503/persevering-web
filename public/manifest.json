@@ -1,0 +1,16 @@
+{
+  "name": "PERSEVERING Goods",
+  "short_name": "PERSEVERING",
+  "description": "Endurance Culture and Heritage Streetwear — Proudly Crafted to Endure.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0D0D0D",
+  "theme_color": "#0D0D0D",
+  "icons": [
+    {
+      "src": "/assets/00_persevering_logo_P_S1.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
