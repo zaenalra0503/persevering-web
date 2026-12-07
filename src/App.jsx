@@ -1,20 +1,23 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   Award,
   Check,
   Flame,
+  Lock,
   Plus,
   Ruler,
   Shield,
   SlidersHorizontal,
   Truck,
 } from 'lucide-react';
+import AdminModal from './components/AdminModal';
 import CartDrawer from './components/CartDrawer';
 import MobileBottomNav from './components/MobileBottomNav';
 import Navbar from './components/Navbar';
 import ProductModal from './components/ProductModal';
-import { CATEGORIES, PRODUCTS, formatIDR } from './data/products';
+import { CATEGORIES, PRODUCTS as STATIC_PRODUCTS, formatIDR } from './data/products';
+import { fetchProducts, resolveImageUrl } from './lib/api';
 
 const SIZE_CHART = [
   { size: 'S', width: '48 cm', length: '68 cm', sleeve: '21 cm' },
@@ -25,6 +28,9 @@ const SIZE_CHART = [
 ];
 
 export default function App() {
+  const [products, setProducts] = useState(STATIC_PRODUCTS);
+  const [backendOnline, setBackendOnline] = useState(false);
+  const [adminOpen, setAdminOpen] = useState(() => window.location.hash === '#admin');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('featured');
@@ -32,6 +38,16 @@ export default function App() {
   const [cartOpen, setCartOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('top');
   const [toast, setToast] = useState('');
+
+  const loadProducts = useCallback(async () => {
+    const { products: fetched, fromBackend } = await fetchProducts();
+    setProducts(fetched);
+    setBackendOnline(fromBackend);
+  }, []);
+
+  useEffect(() => {
+    loadProducts();
+  }, [loadProducts]);
 
   const [cart, setCart] = useState(() => {
     try {
@@ -100,7 +116,7 @@ export default function App() {
 
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    let list = PRODUCTS.filter((p) => {
+    let list = products.filter((p) => {
       const matchCat = selectedCategory === 'All' || p.category === selectedCategory;
       const matchQuery =
         !q ||
@@ -116,7 +132,7 @@ export default function App() {
       list = [...list].sort((a, b) => b.price - a.price);
     }
     return list;
-  }, [selectedCategory, searchQuery, sortBy]);
+  }, [products, selectedCategory, searchQuery, sortBy]);
 
   const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
 
@@ -329,7 +345,7 @@ export default function App() {
                   className="relative aspect-[4/5] cursor-pointer overflow-hidden bg-[#1B1B1B]"
                 >
                   <img
-                    src={product.image}
+                    src={resolveImageUrl(product.image)}
                     alt={product.name}
                     loading="lazy"
                     className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
@@ -547,9 +563,19 @@ export default function App() {
               </p>
             </div>
           </div>
-          <p className="text-xs text-[#F5F2EB]/45">
-            © {new Date().getFullYear()} PERSEVERING Goods. All rights reserved.
-          </p>
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => setAdminOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs text-[#F5F2EB]/65 transition hover:border-[#C8A253] hover:text-[#C8A253]"
+            >
+              <Lock size={12} />
+              Admin Produk
+            </button>
+            <p className="text-xs text-[#F5F2EB]/45">
+              © {new Date().getFullYear()} PERSEVERING Goods. All rights reserved.
+            </p>
+          </div>
         </div>
       </footer>
 
@@ -576,6 +602,15 @@ export default function App() {
         onUpdateQty={handleUpdateQty}
         onRemove={handleRemoveItem}
         onClearCart={() => saveCart([])}
+      />
+
+      {/* ADMIN MODAL */}
+      <AdminModal
+        isOpen={adminOpen}
+        onClose={() => setAdminOpen(false)}
+        products={products}
+        backendOnline={backendOnline}
+        onRefresh={loadProducts}
       />
     </div>
   );

@@ -1,6 +1,7 @@
 import { X, Trash2, ShoppingBag, MessageCircle, Tag, CheckCircle2 } from 'lucide-react';
 import { useState } from 'react';
 import { formatIDR } from '../data/products';
+import { resolveImageUrl } from '../lib/api';
 
 export default function CartDrawer({
   isOpen,
@@ -114,7 +115,7 @@ export default function CartDrawer({
                   className="flex gap-3.5 rounded-xl border border-white/10 bg-white/[0.03] p-3"
                 >
                   <img
-                    src={item.image}
+                    src={resolveImageUrl(item.image)}
                     alt={item.name}
                     className="h-20 w-16 shrink-0 rounded-lg object-cover"
                   />

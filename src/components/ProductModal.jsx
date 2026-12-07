@@ -1,6 +1,7 @@
 import { X, Check, ShieldCheck, Layers, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { formatIDR } from '../data/products';
+import { resolveImageUrl } from '../lib/api';
 
 export default function ProductModal({ product, onClose, onAddToCart }) {
   const [selectedSize, setSelectedSize] = useState(product?.sizes?.[1] || product?.sizes?.[0] || 'L');
@@ -41,7 +42,7 @@ export default function ProductModal({ product, onClose, onAddToCart }) {
           {/* Product Image */}
           <div className="relative aspect-[4/5] bg-[#1B1B1B] md:aspect-auto">
             <img
-              src={product.image}
+              src={resolveImageUrl(product.image)}
               alt={product.name}
               className="h-full w-full object-cover"
             />
